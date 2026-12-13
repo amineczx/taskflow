@@ -19,6 +19,7 @@ class HealthIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void otherActuatorEndpointsAreNotReachable() throws Exception {
-        mockMvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 }

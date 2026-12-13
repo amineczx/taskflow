@@ -1,4 +1,11 @@
 # Settings shared by the integration tests; the database comes from Testcontainers
+app:
+  jwt:
+    # only ever used by the tests
+    secret: test-only-signing-key-that-is-long-enough-for-hs256
+  login-rate-limit:
+    max-attempts: 5
+
 logging:
   level:
     root: warn

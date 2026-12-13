@@ -1,17 +1,32 @@
 package com.amine.taskflow.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
+
+    protected static final String PASSWORD = "secret-password-1";
+
+    private static final AtomicInteger SEQUENCE = new AtomicInteger();
 
     // one container for the whole test run, started once and removed by Testcontainers
     @ServiceConnection
@@ -23,4 +38,56 @@ public abstract class AbstractIntegrationTest {
 
     @Autowired
     protected MockMvc mockMvc;
+
+    @Autowired
+    protected ObjectMapper objectMapper;
+
+    public record TestUser(long id, String email, String username, String accessToken, String refreshToken) {
+
+        public String bearer() {
+            return "Bearer " + accessToken;
+        }
+    }
+
+    /** Each test works with its own accounts, so the tests share the database without interfering. */
+    protected TestUser register() throws Exception {
+        String username = "user" + SEQUENCE.incrementAndGet() + "_" + System.nanoTime() % 100_000;
+        String email = username + "@taskflow.test";
+        JsonNode body = json(mockMvc.perform(jsonPost("/api/auth/register",
+                        Map.of("email", email, "username", username, "password", PASSWORD)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        return new TestUser(body.at("/user/id").asLong(), email, username,
+                body.get("accessToken").asText(), body.get("refreshToken").asText());
+    }
+
+    protected MockHttpServletRequestBuilder jsonPost(String url, Object body) throws Exception {
+        return withJson(post(url), body);
+    }
+
+    protected MockHttpServletRequestBuilder withJson(MockHttpServletRequestBuilder request, Object body)
+            throws Exception {
+        return request.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
+    }
+
+    protected MockHttpServletRequestBuilder as(TestUser user, MockHttpServletRequestBuilder request) {
+        return request.header(HttpHeaders.AUTHORIZATION, user.bearer());
+    }
+
+    protected JsonNode json(String content) throws Exception {
+        return objectMapper.readTree(content);
+    }
+
+    /** A client address of its own keeps a test out of the other tests' login rate limit. */
+    protected static RequestPostProcessor fromNewAddress() {
+        int n = SEQUENCE.incrementAndGet();
+        return fromAddress("10.0." + (n / 250) + "." + (n % 250 + 1));
+    }
+
+    protected static RequestPostProcessor fromAddress(String address) {
+        return request -> {
+            request.setRemoteAddr(address);
+            return request;
+        };
+    }
 }
