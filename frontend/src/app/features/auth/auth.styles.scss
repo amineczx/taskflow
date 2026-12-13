@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+h1 {
+  margin-bottom: 1.25rem;
+}
+
+p {
+  margin: 0;
+}
+
+.switch {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.divider {
+  text-align: center;
+  color: var(--muted);
+}
