@@ -1,6 +1,7 @@
 package com.amine.taskflow.common.exception;
 
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
@@ -10,11 +11,21 @@ public class ApiException extends RuntimeException {
 
     private final HttpStatus status;
     private final transient List<FieldError> errors;
+    /** Extra members of the problem detail. */
+    private final transient Map<String, Object> properties;
 
     protected ApiException(HttpStatus status, String detail, List<FieldError> errors) {
         super(detail);
         this.status = status;
         this.errors = errors;
+        this.properties = Map.of();
+    }
+
+    protected ApiException(String conflictDetail, Map<String, Object> properties) {
+        super(conflictDetail);
+        this.status = HttpStatus.CONFLICT;
+        this.errors = List.of();
+        this.properties = properties;
     }
 
     public static ApiException badRequest(String detail) {
