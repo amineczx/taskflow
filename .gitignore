@@ -1,0 +1,25 @@
+# Local tooling
+.claude/
+CLAUDE.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+target/
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
