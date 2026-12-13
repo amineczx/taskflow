@@ -1,0 +1,112 @@
+# Requêtes d'exemple pour l'extension REST Client de VS Code.
+# Démarrer l'application (profil dev), puis exécuter les requêtes de haut en bas.
+@api = http://localhost:8080/api
+
+### Santé
+GET http://localhost:8080/actuator/health
+
+### Connexion avec le compte de démonstration
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "demo@taskflow.dev", "password": "demo1234" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Rafraîchir la session (l'ancien jeton devient inutilisable)
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{login.response.body.refreshToken}}" }
+
+### Mon compte
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Mes espaces
+# @name workspaces
+GET {{api}}/workspaces?sort=name,asc
+Authorization: Bearer {{token}}
+
+###
+@workspaceId = {{workspaces.response.body.content[0].id}}
+
+### Membres de l'espace
+GET {{api}}/workspaces/{{workspaceId}}/members
+Authorization: Bearer {{token}}
+
+### Inviter une personne
+POST {{api}}/workspaces/{{workspaceId}}/invitations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "nouveau@example.com", "role": "MEMBER" }
+
+### Créer un tableau
+# @name board
+POST {{api}}/workspaces/{{workspaceId}}/boards
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Tableau d'essai", "color": "#2563eb" }
+
+###
+@boardId = {{board.response.body.id}}
+
+### Ajouter une colonne
+# @name list
+POST {{api}}/boards/{{boardId}}/lists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "À faire" }
+
+### Ajouter une carte
+# @name card
+POST {{api}}/lists/{{list.response.body.id}}/cards
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Première carte" }
+
+###
+@cardId = {{card.response.body.id}}
+
+### Modifier la carte (une version dépassée répond 409)
+PUT {{api}}/cards/{{cardId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Titre précisé", "description": "Détails", "version": 0 }
+
+### Déplacer la carte en tête de colonne
+PUT {{api}}/cards/{{cardId}}/position
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "listId": {{list.response.body.id}}, "afterCardId": null }
+
+### Commenter avec une mention
+POST {{api}}/cards/{{cardId}}/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "content": "@sara peux-tu regarder ?" }
+
+### Rechercher
+GET {{api}}/boards/{{boardId}}/cards?q=titre&sort=updatedAt,desc
+Authorization: Bearer {{token}}
+
+### Activité du tableau
+GET {{api}}/boards/{{boardId}}/activities
+Authorization: Bearer {{token}}
+
+### Notifications
+GET {{api}}/notifications?unreadOnly=true
+Authorization: Bearer {{token}}
+
+### Supprimer le tableau d'essai
+DELETE {{api}}/boards/{{boardId}}
+Authorization: Bearer {{token}}
