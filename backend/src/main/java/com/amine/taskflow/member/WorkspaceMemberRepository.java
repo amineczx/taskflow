@@ -1,5 +1,6 @@
 package com.amine.taskflow.member;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,14 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
 
     @EntityGraph(attributePaths = "workspace")
     List<WorkspaceMember> findByUserIdAndRole(Long userId, Role role);
+
+    /** {@code usernames} must be lower cased. */
+    @EntityGraph(attributePaths = "user")
+    @Query("""
+            select m from WorkspaceMember m
+            where m.workspace.id = :workspaceId and lower(m.user.username) in :usernames
+            """)
+    List<WorkspaceMember> findByWorkspaceIdAndUsernames(Long workspaceId, Collection<String> usernames);
 
     long countByWorkspaceId(Long workspaceId);
 

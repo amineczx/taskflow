@@ -76,6 +76,8 @@ public class CardService {
         boolean reassigned = !Objects.equals(previousId, request.assigneeId());
         if (reassigned) {
             card.setAssignee(request.assigneeId() == null ? null : member(card, request.assigneeId()));
+            // the new assignee has not been reminded of the due date
+            card.setDueReminderSentAt(null);
         }
         // flushed now so that the response carries the new version, and a concurrent write fails here
         cards.saveAndFlush(card);

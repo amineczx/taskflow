@@ -8,5 +8,5 @@ import java.util.List;
 /** What a card shows on the board. */
 public record CardSummary(Long id, Long listId, String title, BigDecimal position, Instant dueDate,
         UserSummary assignee, List<Long> labelIds, boolean hasDescription, long checklistTotal,
-        long checklistDone, long version) {
+        long checklistDone, long commentCount, long version) {
 }

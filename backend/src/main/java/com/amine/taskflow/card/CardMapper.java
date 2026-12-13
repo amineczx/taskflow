@@ -19,7 +19,8 @@ public interface CardMapper {
     @Mapping(target = "hasDescription", expression = "java(card.getDescription() != null)")
     @Mapping(target = "checklistTotal", source = "checklistTotal")
     @Mapping(target = "checklistDone", source = "checklistDone")
-    CardSummary toSummary(Card card, long checklistTotal, long checklistDone);
+    @Mapping(target = "commentCount", source = "commentCount")
+    CardSummary toSummary(Card card, long checklistTotal, long checklistDone, long commentCount);
 
     @Mapping(target = "boardId", source = "card.list.boardId")
     @Mapping(target = "listId", source = "card.list.id")
