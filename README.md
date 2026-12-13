@@ -50,7 +50,7 @@ commentaires.
 
 ![Page d'accueil](docs/screenshots/home.png)
 
-**Membres et invitations.** Rôles et liens d'invitation d'un espace.
+**Membres et rôles.** Les membres d'un espace et leur rôle ; les invitations ont leur propre onglet.
 
 ![Gestion des membres d'un espace](docs/screenshots/members.png)
 
@@ -61,7 +61,8 @@ commentaires.
 **Thème sombre et mobile.**
 
 ![Tableau en thème sombre](docs/screenshots/dark.png)
-![Tableau sur mobile](docs/screenshots/mobile.png)
+
+<img src="docs/screenshots/mobile.png" alt="Tableau sur mobile" width="320">
 
 **Connexion.** Un bouton ouvre directement le compte de démonstration.
 
