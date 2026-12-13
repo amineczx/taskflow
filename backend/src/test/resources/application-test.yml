@@ -1,0 +1,4 @@
+# Settings shared by the integration tests; the database comes from Testcontainers
+logging:
+  level:
+    root: warn
