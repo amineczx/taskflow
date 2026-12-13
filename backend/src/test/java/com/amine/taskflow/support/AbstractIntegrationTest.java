@@ -61,6 +61,24 @@ public abstract class AbstractIntegrationTest {
                 body.get("accessToken").asText(), body.get("refreshToken").asText());
     }
 
+    protected long createWorkspace(TestUser owner) throws Exception {
+        return json(mockMvc.perform(as(owner, jsonPost("/api/workspaces", Map.of("name", "Team"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    /** Creates an account and brings it into the workspace with the given role, through an invitation. */
+    protected TestUser join(TestUser admin, long workspaceId, String role) throws Exception {
+        TestUser user = register();
+        String token = json(mockMvc.perform(as(admin, jsonPost("/api/workspaces/" + workspaceId + "/invitations",
+                        Map.of("email", user.email(), "role", role))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("token").asText();
+        mockMvc.perform(as(user, post("/api/invitations/" + token + "/accept")))
+                .andExpect(status().isOk());
+        return user;
+    }
+
     protected MockHttpServletRequestBuilder jsonPost(String url, Object body) throws Exception {
         return withJson(post(url), body);
     }
