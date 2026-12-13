@@ -43,6 +43,7 @@ public class UserService {
     public void delete(Long userId, String password) {
         User user = require(userId);
         checkPassword(user, "password", password);
+        events.publishEvent(new AccountDeletionEvent(userId));
         users.delete(user);
     }
 

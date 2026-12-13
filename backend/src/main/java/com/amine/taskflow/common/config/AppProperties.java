@@ -14,7 +14,8 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("app")
 public record AppProperties(@Valid @NotNull Jwt jwt, @Valid @NotNull Cors cors,
-        @Valid @NotNull LoginRateLimit loginRateLimit) {
+        @Valid @NotNull LoginRateLimit loginRateLimit,
+        @NotNull Duration invitationTtl) {
 
     public record Jwt(
             @NotBlank @Size(min = 32, message = "JWT_SECRET must be at least 32 characters long") String secret,

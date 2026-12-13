@@ -38,6 +38,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.NOT_FOUND, detail, List.of());
     }
 
+    public static ApiException gone(String detail) {
+        return new ApiException(HttpStatus.GONE, detail, List.of());
+    }
+
     public static ApiException conflict(String detail) {
         return new ApiException(HttpStatus.CONFLICT, detail, List.of());
     }
