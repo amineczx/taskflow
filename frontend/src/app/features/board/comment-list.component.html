@@ -1,0 +1,77 @@
+<h3>Commentaires</h3>
+
+<ul class="comments">
+  @for (comment of comments.items(); track comment.id) {
+    <li>
+      <app-avatar [name]="comment.author?.username ?? '?'" />
+      <div class="body">
+        <p class="meta">
+          <strong>{{ comment.author?.username ?? 'Compte supprimé' }}</strong>
+          <span class="muted">
+            {{ comment.createdAt | date: 'd MMM, HH:mm' }}{{ comment.editedAt ? ' · modifié' : '' }}
+          </span>
+        </p>
+        @if (editing() === comment.id) {
+          <textarea #edit aria-label="Modifier le commentaire" [value]="comment.content"></textarea>
+          <div class="row">
+            <button type="button" class="button primary small" (click)="save(comment, edit.value)">
+              Enregistrer
+            </button>
+            <button type="button" class="button small" (click)="editing.set(null)">Annuler</button>
+          </div>
+        } @else {
+          <p class="content">
+            @for (part of parts(comment.content); track $index) {
+              @if (part.mention) {
+                <mark>{{ part.text }}</mark>
+              } @else {
+                <span>{{ part.text }}</span>
+              }
+            }
+          </p>
+          @if (comment.author?.id === myId() && store.canEditCards()) {
+            <div class="row">
+              <button type="button" class="link-button" (click)="editing.set(comment.id)">
+                Modifier
+              </button>
+              <button type="button" class="link-button" (click)="remove(comment)">Supprimer</button>
+            </div>
+          }
+        }
+      </div>
+    </li>
+  }
+</ul>
+@if (comments.hasMore()) {
+  <button type="button" class="button small" (click)="comments.loadMore()">Voir la suite</button>
+}
+
+@if (store.canEditCards()) {
+  <div class="composer">
+    <textarea
+      #input
+      aria-label="Écrire un commentaire"
+      placeholder="Écrire un commentaire, @nom pour mentionner"
+      maxlength="5000"
+      (input)="onInput($event)"
+      (keydown)="onKey($event)"
+    ></textarea>
+    @if (suggestions().length) {
+      <ul class="suggestions" aria-label="Membres à mentionner">
+        @for (name of suggestions(); track name) {
+          <li>
+            <button type="button" (click)="complete(name)">{{ '@' + name }}</button>
+          </li>
+        }
+      </ul>
+    }
+    <button
+      type="button"
+      class="button primary small"
+      [disabled]="!draft().trim()"
+      (click)="send()"
+    >
+      Commenter
+    </button>
+  </div>
+}

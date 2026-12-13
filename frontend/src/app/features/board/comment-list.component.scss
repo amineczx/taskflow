@@ -1,0 +1,65 @@
+h3 {
+  font-size: 1rem;
+}
+
+.comments {
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.meta {
+  font-size: 0.85rem;
+}
+
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+mark {
+  border-radius: 0.25rem;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.composer {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+
+  textarea {
+    min-height: 4rem;
+  }
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+}

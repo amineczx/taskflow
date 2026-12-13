@@ -1,0 +1,152 @@
+<app-dialog [title]="card()?.title ?? 'Carte'" [wide]="true" (closed)="closed.emit()">
+  @if (card(); as current) {
+    @let editable = store.canEditCards() && !current.archived;
+    @if (notice()) {
+      <p class="notice" role="alert">{{ notice() }}</p>
+    }
+    @if (current.archived) {
+      <p class="notice">Cette carte est archivée.</p>
+    }
+
+    <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+      <label class="field">
+        <span>Titre</span>
+        <input formControlName="title" maxlength="200" />
+      </label>
+      <div class="pair">
+        <label class="field">
+          <span>Responsable</span>
+          <select formControlName="assigneeId">
+            <option value="">Personne</option>
+            @for (member of store.board()?.members; track member.id) {
+              <option [value]="member.id">{{ member.username }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Échéance</span>
+          <input type="datetime-local" formControlName="dueDate" />
+        </label>
+      </div>
+      <label class="field">
+        <span>Description</span>
+        <textarea formControlName="description" maxlength="10000"></textarea>
+      </label>
+      @if (editable) {
+        <button type="submit" class="button primary save" [disabled]="saving()">Enregistrer</button>
+      }
+    </form>
+
+    <section aria-labelledby="labels-title">
+      <h3 id="labels-title">Étiquettes</h3>
+      <div class="row">
+        @for (label of store.board()?.labels; track label.id) {
+          <label class="chip" [style.background]="label.color">
+            <input
+              type="checkbox"
+              [checked]="current.labelIds.includes(label.id)"
+              [disabled]="!editable"
+              (change)="toggleLabel(label, $event)"
+            />
+            {{ label.name }}
+          </label>
+        } @empty {
+          <span class="muted">Aucune étiquette sur ce tableau.</span>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="checklist-title">
+      <h3 id="checklist-title">Checklist</h3>
+      @if (progress().total) {
+        <div class="progress">
+          <progress
+            max="100"
+            [value]="progress().percent"
+            aria-labelledby="checklist-title"
+          ></progress>
+          <span class="muted">{{ progress().done }}/{{ progress().total }}</span>
+        </div>
+      }
+      <ul>
+        @for (item of current.checklist; track item.id) {
+          <li class="row spread">
+            <label class="row">
+              <input
+                type="checkbox"
+                [checked]="item.done"
+                [disabled]="!editable"
+                (change)="toggleItem(item)"
+              />
+              <span [class.done]="item.done">{{ item.text }}</span>
+            </label>
+            @if (editable) {
+              <button
+                type="button"
+                class="icon-button"
+                [attr.aria-label]="'Retirer ' + item.text"
+                (click)="removeItem(item)"
+              >
+                ×
+              </button>
+            }
+          </li>
+        }
+      </ul>
+      @if (editable) {
+        <form class="row" (submit)="addItem($event, newItem)">
+          <input
+            #newItem
+            class="grow"
+            aria-label="Nouvel élément de checklist"
+            placeholder="Ajouter un élément"
+            maxlength="200"
+          />
+          <button type="submit" class="button small">Ajouter</button>
+        </form>
+      }
+    </section>
+
+    <app-comment-list [cardId]="current.id" />
+
+    <section>
+      <button
+        type="button"
+        class="link-button"
+        [attr.aria-expanded]="showHistory()"
+        (click)="toggleHistory()"
+      >
+        {{ showHistory() ? "Masquer l'historique" : "Voir l'historique" }}
+      </button>
+      @if (showHistory()) {
+        <ul class="history">
+          @for (activity of history.items(); track activity.id) {
+            <li>
+              <strong>{{ activity.actor?.username ?? 'Compte supprimé' }}</strong>
+              {{ describe(activity) }}
+              <span class="muted">· {{ activity.createdAt | date: 'd MMM, HH:mm' }}</span>
+            </li>
+          }
+        </ul>
+        @if (history.hasMore()) {
+          <button type="button" class="button small" (click)="history.loadMore()">
+            Plus ancien
+          </button>
+        }
+      }
+    </section>
+
+    @if (store.canEditCards()) {
+      <footer class="row">
+        <button type="button" class="button" (click)="archive(!current.archived)">
+          {{ current.archived ? 'Restaurer' : 'Archiver' }}
+        </button>
+        <button type="button" class="button danger" (click)="remove()">Supprimer la carte</button>
+      </footer>
+    }
+  } @else if (error()) {
+    <p class="empty">{{ error() }}</p>
+  } @else {
+    <span class="spinner" role="progressbar" aria-label="Chargement"></span>
+  }
+</app-dialog>

@@ -1,0 +1,70 @@
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.save {
+  justify-self: start;
+}
+
+.notice {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  color: var(--warning);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  cursor: pointer;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  progress {
+    flex: 1;
+    accent-color: var(--success);
+  }
+}
+
+.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.grow {
+  flex: 1;
+  width: auto;
+}
+
+.history {
+  font-size: 0.85rem;
+}
+
+footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}

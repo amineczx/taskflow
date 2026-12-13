@@ -1,0 +1,121 @@
+@if (store.board(); as data) {
+  <div class="board" [style.--board-color]="data.board.color">
+    <div class="toolbar">
+      <a [routerLink]="['/espaces', data.board.workspaceId]" aria-label="Retour à l'espace">←</a>
+      <h1>{{ data.board.title }}</h1>
+      @if (data.board.archived) {
+        <span class="badge">Archivé · lecture seule</span>
+      }
+      <ul class="presence" aria-label="Membres connectés">
+        @for (user of store.present(); track user.id) {
+          <li><app-avatar [name]="user.username" /></li>
+        }
+      </ul>
+      @if (!realtime.connected()) {
+        <span class="badge" role="status">Reconnexion…</span>
+      }
+      <span class="actions">
+        <button type="button" class="button small" (click)="panel.set('search')">Rechercher</button>
+        <button type="button" class="button small" (click)="panel.set('activity')">Activité</button>
+        @if (store.isAdmin()) {
+          <button type="button" class="button small" (click)="panel.set('settings')">
+            Réglages
+          </button>
+        }
+      </span>
+    </div>
+
+    <app-filter-bar
+      [filter]="filter()"
+      [labels]="data.labels"
+      [members]="data.members"
+      (filterChange)="filter.set($event)"
+    />
+
+    <p class="sr-only" id="card-keys">
+      Entrée pour ouvrir la carte. Alt et les flèches pour la déplacer.
+    </p>
+    <p class="sr-only" id="column-keys">
+      Alt et les flèches gauche ou droite pour déplacer la colonne.
+    </p>
+
+    <div
+      class="columns"
+      cdkDropList
+      cdkDropListOrientation="horizontal"
+      cdkDropListElementContainer=".group"
+      (cdkDropListDropped)="dropList($event)"
+    >
+      <!-- cards move between the columns of this group; columns themselves move in the list above -->
+      <div class="group" cdkDropListGroup>
+        @for (column of data.lists; track column.id) {
+          <app-column
+            cdkDrag
+            [cdkDragData]="column"
+            [cdkDragDisabled]="!store.canEditStructure()"
+            [cdkDragStartDelay]="{ touch: 180, mouse: 0 }"
+            [column]="column"
+            [labels]="data.labels"
+            [cards]="visible().get(column.id) ?? []"
+            (opened)="openCard($event.id)"
+            (dropped)="dropCard($event)"
+            (cardKey)="moveWithKey($event)"
+            (moved)="shiftList(column, $event)"
+          />
+        }
+      </div>
+
+      @if (store.canEditStructure()) {
+        <div class="new-list">
+          @if (addingList()) {
+            <form (submit)="addList($event, title)">
+              <input
+                #title
+                aria-label="Titre de la nouvelle colonne"
+                placeholder="Titre de la colonne"
+                maxlength="120"
+                (keydown.escape)="addingList.set(false)"
+              />
+              <div class="row">
+                <button type="submit" class="button primary small">Ajouter la colonne</button>
+                <button type="button" class="button small" (click)="addingList.set(false)">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" class="button" (click)="addingList.set(true)">
+              + Ajouter une colonne
+            </button>
+          }
+        </div>
+      } @else if (!data.lists.length) {
+        <p class="empty">Ce tableau n'a pas encore de colonne.</p>
+      }
+    </div>
+  </div>
+
+  @if (openCardId(); as cardId) {
+    <app-card-dialog [cardId]="cardId" (closed)="closeCard()" />
+  }
+  @switch (panel()) {
+    @case ('search') {
+      <app-card-search (closed)="panel.set(null)" (opened)="panel.set(null); openCard($event)" />
+    }
+    @case ('activity') {
+      <app-board-activity (closed)="panel.set(null)" />
+    }
+    @case ('settings') {
+      <app-board-settings (closed)="panel.set(null)" />
+    }
+  }
+} @else if (store.error()) {
+  <div class="page">
+    <div class="empty">
+      <p>{{ store.error() }}</p>
+      <a class="button" routerLink="/">Retour à l'accueil</a>
+    </div>
+  </div>
+} @else {
+  <span class="spinner" role="progressbar" aria-label="Chargement"></span>
+}

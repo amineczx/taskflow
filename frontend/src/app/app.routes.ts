@@ -28,6 +28,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/workspace/workspace.page').then((m) => m.WorkspacePage),
   },
   {
+    path: 'tableaux/:boardId',
+    title: 'Tableau',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/board/board.page').then((m) => m.BoardPage),
+  },
+  {
     path: 'invitations/:token',
     title: 'Invitation',
     loadComponent: () =>
