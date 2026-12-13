@@ -8,6 +8,7 @@ import com.amine.taskflow.user.AccountDeletionEvent;
 import com.amine.taskflow.workspace.WorkspaceRepository;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -27,6 +28,7 @@ public class MemberService {
     private final WorkspaceRepository workspaces;
     private final WorkspaceAccess access;
     private final MemberMapper mapper;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public PageResponse<MemberResponse> list(Long workspaceId, Long userId, Pageable pageable) {
@@ -54,6 +56,7 @@ public class MemberService {
             keepAnOwner(workspaceId);
         }
         members.delete(member);
+        events.publishEvent(new MemberRemovedEvent(workspaceId, memberUserId));
     }
 
     /** The caller hands the workspace over to another member and stays as an administrator. */
