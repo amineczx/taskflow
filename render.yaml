@@ -1,0 +1,62 @@
+# Render Blueprint: PostgreSQL, the API and the front end.
+# In the Render dashboard: New > Blueprint, pick the repository, then fill in the two values marked
+# "sync: false" with the public addresses Render gives to the services (no trailing slash).
+databases:
+  - name: taskflow-db
+    plan: free
+    databaseName: taskflow
+    user: taskflow
+    postgresMajorVersion: '16'
+
+services:
+  - type: web
+    name: taskflow-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: taskflow-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: taskflow-db, property: port }
+      - key: POSTGRES_DB
+        fromDatabase: { name: taskflow-db, property: database }
+      - key: POSTGRES_USER
+        fromDatabase: { name: taskflow-db, property: user }
+      - key: POSTGRES_PASSWORD
+        fromDatabase: { name: taskflow-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: '8080'
+      - key: DEMO_DATA
+        value: 'true'
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      # visitors share the address of the front-end proxy: the limit has to be wider
+      - key: LOGIN_MAX_ATTEMPTS
+        value: '30'
+      # address of the front end, for example https://taskflow-web.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: taskflow-web
+    runtime: docker
+    plan: free
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: '8080'
+      # address of the API, for example https://taskflow-api.onrender.com
+      - key: BACKEND_URL
+        sync: false
+      # Render routes requests by host name: send the API's own, not the front end's
+      - key: PROXY_HOST
+        value: $proxy_host
