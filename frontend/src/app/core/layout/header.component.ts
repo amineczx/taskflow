@@ -3,10 +3,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AvatarComponent } from '../../shared/components/avatar.component';
 import { AuthService } from '../auth/auth.service';
 import { ThemeService } from '../theme/theme.service';
+import { NotificationBellComponent } from './notification-bell.component';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, AvatarComponent],
+  imports: [RouterLink, AvatarComponent, NotificationBellComponent],
   template: `
     <header>
       <a class="brand" routerLink="/">
@@ -25,6 +26,7 @@ import { ThemeService } from '../theme/theme.service';
           {{ theme.theme() === 'dark' ? '☀' : '☾' }}
         </button>
         @if (auth.user(); as user) {
+          <app-notification-bell />
           <a class="profile" routerLink="/profil">
             <app-avatar [name]="user.username" />
             <span class="username">{{ user.username }}</span>

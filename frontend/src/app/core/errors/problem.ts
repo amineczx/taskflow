@@ -5,11 +5,14 @@ export interface Problem {
   status: number;
   message: string;
   fieldErrors: Record<string, string>;
+  /** On a version conflict, the resource as it is now. */
+  current?: unknown;
 }
 
 interface ProblemBody {
   detail?: string;
   errors?: { field: string; message: string }[];
+  current?: unknown;
 }
 
 export function toProblem(error: unknown): Problem {
@@ -24,5 +27,6 @@ export function toProblem(error: unknown): Problem {
     status: error.status,
     message: body.detail ?? 'Une erreur est survenue',
     fieldErrors: Object.fromEntries((body.errors ?? []).map((e) => [e.field, e.message])),
+    current: body.current,
   };
 }
