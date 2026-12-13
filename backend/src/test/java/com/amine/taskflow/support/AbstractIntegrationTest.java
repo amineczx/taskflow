@@ -79,6 +79,26 @@ public abstract class AbstractIntegrationTest {
         return user;
     }
 
+    protected long createBoard(TestUser admin, long workspaceId) throws Exception {
+        return create(admin, "/api/workspaces/" + workspaceId + "/boards",
+                Map.of("title", "Sprint", "color", "#2563eb"));
+    }
+
+    protected long createList(TestUser admin, long boardId, String title) throws Exception {
+        return create(admin, "/api/boards/" + boardId + "/lists", Map.of("title", title));
+    }
+
+    protected long createCard(TestUser member, long listId, String title) throws Exception {
+        return create(member, "/api/lists/" + listId + "/cards", Map.of("title", title));
+    }
+
+    /** Posts a resource and returns the id of what was created. */
+    protected long create(TestUser user, String url, Object body) throws Exception {
+        return json(mockMvc.perform(as(user, jsonPost(url, body)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+    }
+
     protected MockHttpServletRequestBuilder jsonPost(String url, Object body) throws Exception {
         return withJson(post(url), body);
     }
